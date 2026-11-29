@@ -2,6 +2,7 @@ package ro.mariapopa.spendingmanager.auth;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import ro.mariapopa.spendingmanager.person.Person;
 
 @Entity
 @Table(name = "app_user")
@@ -22,6 +23,10 @@ public class AppUser {
 
     @Column(nullable = false)
     private boolean enabled = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "person_id")
+    private Person person;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -68,6 +73,14 @@ public class AppUser {
         this.enabled = enabled;
     }
 
+    public Person getPerson() {
+        return person;
+    }
+
+    public void setPerson(Person person) {
+        this.person = person;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -87,8 +100,8 @@ public class AppUser {
     public String toString() {
         return "AppUser{" + "id="
                 + id + ", username='"
-                + username + '\'' + ", role='"
-                + role + '\'' + ", enabled="
+                + username + '\'' + ", role="
+                + role + ", enabled="
                 + enabled + ", createdAt="
                 + createdAt + '}';
     }
