@@ -10,10 +10,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 @Tag(name = "Auth")
 public class AuthController {
+
+    private UserService userService;
+
+    public AuthController(UserService userService) {
+        this.userService = userService;
+    }
+
     @GetMapping("/me")
     public MeResponse authMe(Authentication authentication) {
         String authority = authentication.getAuthorities().iterator().next().getAuthority();
         UserRole role = UserRole.valueOf(authority.substring("ROLE_".length()));
-        return new MeResponse(authentication.getName(), role);
+        return userService.getMe(authentication.getName(), role);
     }
 }
