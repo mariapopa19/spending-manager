@@ -9,7 +9,7 @@ export type LoginInput = {
   password: string;
 };
 
-type MeResponse = { username: string; role: UserRole };
+type MeResponse = { username: string; role: UserRole; personId: number | null };
 
 export const useMe = () => {
   return useQuery({

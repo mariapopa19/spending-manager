@@ -75,6 +75,7 @@ export type User = {
   username: string;
   role: UserRole;
   enabled: boolean;
+  personId: number | null;
 };
 
 export type Page<T> = {

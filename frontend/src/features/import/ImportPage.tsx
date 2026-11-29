@@ -8,10 +8,10 @@ import { UploadStep } from "./UploadStep";
 import { PreviewTable } from "./PreviewTable";
 import { DoneStep } from "./DoneStep";
 import { useCategories } from "../categories/api";
+import { useMe } from "../auth/api";
 
 export const ImportPage = () => {
   const [source, setSource] = useState<Source | "">("");
-  const [personId, setPersonId] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
   const [wizard, setWizard] = useState<Wizard>({ step: "upload" });
@@ -21,6 +21,11 @@ export const ImportPage = () => {
     new Map(),
   );
 
+  const { data: me } = useMe();
+  const defaultPersonId = me?.personId?.toString() ?? "";
+  const [personChoice, setPersonChoice] = useState<string | undefined>();
+  const personId = personChoice ?? defaultPersonId;
+
   const { data: persons } = usePersons();
   const preview = usePreviewImport();
   const confirm = useConfirmImport();
@@ -29,12 +34,18 @@ export const ImportPage = () => {
 
   const handlePreview = () => {
     if (source === "" || personId === "" || file === null) return;
+    const request = { source, personId: Number(personId), file };
 
     preview.mutate(
       { source, personId: Number(personId), file },
       {
         onSuccess: (data) => {
-          setWizard({ step: "review", preview: data });
+          setWizard({
+            step: "review",
+            preview: data,
+            personId: request.personId,
+            source: request.source,
+          });
           setSelected(
             new Set(
               data.rows
@@ -64,7 +75,6 @@ export const ImportPage = () => {
 
   const handleConfirm = () => {
     if (wizard.step !== "review") return;
-    if (source === "" || personId === "") return;
 
     const rows = wizard.preview.rows
       .map((row, index) => ({ row, index }))
@@ -78,7 +88,7 @@ export const ImportPage = () => {
       }));
 
     confirm.mutate(
-      { source, personId: Number(personId), rows },
+      { source: wizard.source, personId: wizard.personId, rows },
       { onSuccess: (result) => setWizard({ step: "done", result }) },
     );
   };
@@ -90,6 +100,11 @@ export const ImportPage = () => {
     setFile(null);
     preview.reset();
     confirm.reset();
+  };
+
+  const handleImportAgain = () => {
+    reset();
+    setPersonChoice(undefined);
   };
 
   const categoryIdFor = (
@@ -119,7 +134,7 @@ export const ImportPage = () => {
           source={source}
           onSource={handleSource}
           personId={personId}
-          onPersonId={setPersonId}
+          onPersonId={setPersonChoice}
           persons={persons ?? []}
           file={file}
           onFile={setFile}
@@ -143,7 +158,7 @@ export const ImportPage = () => {
         />
       )}
       {wizard.step === "done" && (
-        <DoneStep result={wizard.result} onAgain={reset} />
+        <DoneStep result={wizard.result} onAgain={handleImportAgain} />
       )}
     </div>
   );
