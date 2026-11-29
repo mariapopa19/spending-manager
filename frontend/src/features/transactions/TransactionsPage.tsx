@@ -13,6 +13,7 @@ import { textColorFor, tintStyle } from "../../lib/contrast";
 import { Button } from "../../components/ui/Button";
 import { formatMoney } from "../../lib/money";
 import { CategoryBadge } from "../../components/ui/CategoryBadge";
+import { useMe } from "../auth/api";
 
 export const TransactionsPage = () => {
   const [page, setPage] = useState(0);
@@ -22,6 +23,11 @@ export const TransactionsPage = () => {
   const createTransaction = useCreateTransaction();
   const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
+
+  const { data: me } = useMe();
+  const defaultPersonId = me?.personId?.toString() ?? "";
+  const [personChoice, setPersonChoice] = useState<string | undefined>();
+  const personId = personChoice ?? defaultPersonId;
 
   const isFirstPage = (pageData?.page.number ?? 0) === 0;
   const isLastPage = pageData
@@ -33,7 +39,6 @@ export const TransactionsPage = () => {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
-  const [personId, setPersonId] = useState<string>("");
   const [editId, setEditId] = useState<number | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -43,7 +48,7 @@ export const TransactionsPage = () => {
     setAmount("");
     setDescription("");
     setCategoryId("");
-    setPersonId("");
+    setPersonChoice(undefined);
   };
 
   const handleAdd = () => {
@@ -95,7 +100,7 @@ export const TransactionsPage = () => {
     setAmount(transaction.amount?.toString() ?? "");
     setDescription(transaction.description);
     setCategoryId(transaction.categoryId?.toString() ?? "");
-    setPersonId(transaction.personId?.toString() ?? "");
+    setPersonChoice(transaction.personId?.toString() ?? "");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
@@ -191,7 +196,7 @@ export const TransactionsPage = () => {
           <select
             className="rounded-lg border px-3 py-2 text-sm"
             value={personId}
-            onChange={(e) => setPersonId(e.target.value)}
+            onChange={(e) => setPersonChoice(e.target.value)}
           >
             <option value="">Persoană...</option>
             {persons?.map((person) => (

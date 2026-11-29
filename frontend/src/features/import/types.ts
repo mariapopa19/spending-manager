@@ -3,8 +3,8 @@ import type { Source } from "../../types/domain";
 export type ImportStatus = "NEW" | "DUPLICATE";
 
 export type ImportPreviewRow = {
-  date: string;   // LocalDate serialises as "2026-08-14"
-  amount: number;  // BigDecimal — display only, never summed here
+  date: string; // LocalDate serialises as "2026-08-14"
+  amount: number; // BigDecimal — display only, never summed here
   currency: string;
   description: string;
   status: ImportStatus;
@@ -35,20 +35,28 @@ export type ImportConfirmRequest = {
 };
 
 export type ImportResultResponse = {
-    imported: number;
-    skipped: number;
-}
+  imported: number;
+  skipped: number;
+};
 
 export const IMPORT_SOURCES = [
-  { value: "REVOLUT",    label: "Revolut",    accept: ".xlsx" },
-  { value: "BT_PAY",     label: "BT Pay",     accept: ".csv"  },
-  { value: "BCR_GEORGE", label: "BCR George", accept: ".csv"  },
-] as const satisfies ReadonlyArray<{ value: Source; label: string; accept: string }>;
+  { value: "REVOLUT", label: "Revolut", accept: ".xlsx" },
+  { value: "BT_PAY", label: "BT Pay", accept: ".csv" },
+  { value: "BCR_GEORGE", label: "BCR George", accept: ".csv" },
+] as const satisfies ReadonlyArray<{
+  value: Source;
+  label: string;
+  accept: string;
+}>;
 
 export type Wizard =
   | { step: "upload" }
-  | { step: "review"; preview: ImportPreviewResponse }
+  | {
+      step: "review";
+      preview: ImportPreviewResponse;
+      personId: number;
+      source: Source;
+    }
   | { step: "done"; result: ImportResultResponse };
 
 export type WizardStep = Wizard["step"];
-
