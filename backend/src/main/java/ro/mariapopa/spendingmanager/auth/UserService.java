@@ -63,6 +63,16 @@ public class UserService {
         return new MeResponse(user.getUsername(), role, (person != null ? person.getId() : null));
     }
 
+    public UserResponse updatePerson(Long userId, Long personId) {
+        AppUser user = repository
+                .findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        Person person = resolvePerson(personId);
+        user.setPerson(person);
+
+        return toResponse(user);
+    }
+
     public AppUser requireUserByUsername(String username) {
         return repository
                 .findByUsername(username)

@@ -33,4 +33,9 @@ public class UserController {
     public void changePassword(Authentication authentication, @Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(authentication.getName(), request);
     }
+
+    @PutMapping("/{id}/person")
+    public UserResponse updatePerson(@PathVariable Long id, @RequestBody UpdateUserPersonRequest request) {
+        return userService.updatePerson(id, request.personId());
+    }
 }

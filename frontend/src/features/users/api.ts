@@ -6,12 +6,15 @@ export type UserInput = {
   username: string;
   password: string;
   role: UserRole;
+  personId: number | null;
 };
 
 export type PasswordChange = {
   oldPassword: string;
   newPassword: string;
 };
+
+export type UpdateUserPersonInput = { userId: number; personId: number | null };
 
 export const useUsers = () => {
   return useQuery({
@@ -42,5 +45,23 @@ export const useChangePassword = () => {
       const response = await api.put("/users/me/password", input);
       return response.data;
     },
+  });
+};
+
+export const useUpdateUserPerson = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: UpdateUserPersonInput) => {
+      const personId = input.personId;
+      const response = await api.put<User>(`/users/${input.userId}/person`, {
+        personId,
+      });
+      return response.data;
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["users"] }),
+        queryClient.invalidateQueries({ queryKey: ["me"] }),
+      ]),
   });
 };
