@@ -10,6 +10,9 @@ import ro.mariapopa.spendingmanager.common.InvalidPasswordException;
 import ro.mariapopa.spendingmanager.common.ResourceNotFoundException;
 import ro.mariapopa.spendingmanager.person.Person;
 import ro.mariapopa.spendingmanager.person.PersonRepository;
+import ro.mariapopa.spendingmanager.common.ResourceNotFoundException;
+import ro.mariapopa.spendingmanager.person.Person;
+import ro.mariapopa.spendingmanager.person.PersonRepository;
 
 @Service
 @Transactional
@@ -50,6 +53,7 @@ public class UserService {
 
     public void changePassword(String username, ChangePasswordRequest request) {
         AppUser user = requireUserByUsername(username);
+        AppUser user = requireUserByUsername(username);
         if (!passwordEncoder.matches(request.oldPassword(), user.getPasswordHash()))
             throw new InvalidPasswordException();
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
@@ -71,6 +75,20 @@ public class UserService {
         user.setPerson(person);
 
         return toResponse(user);
+    }
+
+    public AppUser requireUserByUsername(String username) {
+        return repository
+                .findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    }
+
+    @Transactional(readOnly = true)
+    public MeResponse getMe(String username, UserRole role) {
+        AppUser user = requireUserByUsername(username);
+        Person person = user.getPerson();
+
+        return new MeResponse(user.getUsername(), role, (person != null ? person.getId() : null));
     }
 
     public AppUser requireUserByUsername(String username) {
