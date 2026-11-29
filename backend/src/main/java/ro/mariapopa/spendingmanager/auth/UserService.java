@@ -64,9 +64,7 @@ public class UserService {
     }
 
     public UserResponse updatePerson(Long userId, Long personId) {
-        AppUser user = repository
-                .findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        AppUser user = repository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId));
         Person person = resolvePerson(personId);
         user.setPerson(person);
 
